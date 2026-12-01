@@ -1519,10 +1519,7 @@ progressDeadlineSeconds: 7200
 # about rollback depth, not resources.
 revisionHistoryLimit: 10
 
-# The scheduler of every engine pod (empty: the cluster's default), for a
-# device plugin that hands cards out only to pods its own scheduler placed
-# (HAMi, volcano). Pods that request no cards -- the pd router and the
-# mooncake master -- always use the default scheduler.
+# The scheduler of every engine pod (empty: the cluster's default)
 schedulerName: ""
 
 # PriorityClass for every pod this chart makes.
