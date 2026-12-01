@@ -113,3 +113,20 @@ tests:
           path: spec.template.metadata.annotations
           value:
             hami.io/resource-pool: system-whole-card
+
+  - it: leaves the mooncake master without them and on the default scheduler
+    template: templates/mc-master.yaml
+    documentSelector:
+      path: kind
+      value: Deployment
+    set:
+      localKVOffload.enabled: true
+      localKVOffload.backend: mooncakeStore
+      schedulerName: hami-scheduler
+      podAnnotations:
+        hami.io/resource-pool: system-whole-card
+    asserts:
+      - notExists:
+          path: spec.template.metadata.annotations
+      - notExists:
+          path: spec.template.spec.schedulerName

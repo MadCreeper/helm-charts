@@ -57,9 +57,14 @@ spec:
       {{- with .Values.priorityClassName }}
       priorityClassName: {{ . }}
       {{- end }}
-      {{- with .Values.schedulerName }}
-      schedulerName: {{ . }}
-      {{- end }}
+      {{- /* No schedulerName: the master holds no accelerator, so it goes to
+             the default scheduler, like the pd router. schedulerName is for
+             engine pods -- a device-plugin scheduler (HAMi, volcano) places
+             pods by the cards they request and the keys they carry, and may
+             refuse a card-less pod outright (a HAMi resource pool fails one
+             with no pool annotations: "resource pool default not found").
+             The default scheduler places it anywhere its tolerations allow,
+             GPU nodes included. */}}
       {{- /* G4 hygiene: the master pod needs the same nvidia.com/gpu
              NoSchedule toleration the engines get, or it pends on tainted
              GPU-only nodes. Mirror _pod.tpl: prepend the accelerator toleration

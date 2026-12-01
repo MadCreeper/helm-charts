@@ -1438,6 +1438,10 @@ progressDeadlineSeconds: 7200
 # about rollback depth, not resources.
 revisionHistoryLimit: 10
 
+# The scheduler of every engine pod (empty: the cluster's default), for a
+# device plugin that hands cards out only to pods its own scheduler placed
+# (HAMi, volcano). The pd router requests no cards and always uses the
+# default scheduler.
 schedulerName: ""
 
 # PriorityClass for every pod this chart makes -- Deployment pod, LWS leader and
