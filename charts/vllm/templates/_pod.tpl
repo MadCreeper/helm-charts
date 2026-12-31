@@ -117,7 +117,7 @@
 {{- $cacheBaseHostPath := $cache.hostPath | default "/mnt/disk0/vllm-cache" | trimSuffix "/" }}
 {{- $cacheFullHostPath := ternary (printf "%s/%s" $cacheBaseHostPath $cacheSuffix) $cacheBaseHostPath (ne (toString $cacheSuffix) "") }}
 {{- /* Empty means no model volume: no hostPath, no mount. */}}
-{{- $hasModel := ne (toString ($root.Values.model.localPath | default "")) "" }}
+{{- $hasModel := or (ne (toString ($root.Values.model.localPath | default "")) "") (ne ($root.Values.model.existingClaim | default "") "") }}
 {{- $hasInitShell := ne (trim ($root.Values.extraInitShell | default "")) "" }}
 {{- if and $override $root.Values.extraArgs }}
 {{- fail (printf "vllm: extraArgs is set (%v) but commandOverride replaces the command line the chart would append it to, so these flags would reach nothing. Fold them into commandOverride, or drop it" $root.Values.extraArgs) }}
@@ -636,6 +636,9 @@
   {{- if $hasModel }}
   - name: model-storage
     mountPath: {{ $root.Values.model.mountPath }}
+    {{- with $root.Values.model.subPath }}
+    subPath: {{ . | quote }}
+    {{- end }}
     readOnly: true
   {{- end }}
   {{- if $cacheEnabled }}
@@ -927,6 +930,9 @@ initContainers:
   volumeMounts:
   - name: model-storage
     mountPath: {{ $root.Values.model.mountPath }}
+    {{- with $root.Values.model.subPath }}
+    subPath: {{ . | quote }}
+    {{- end }}
     readOnly: true
 {{- end }}
 {{- if $waitLeader }}
@@ -986,9 +992,15 @@ volumes:
 {{- end }}
 {{- if $hasModel }}
 - name: model-storage
+  {{- if $root.Values.model.existingClaim }}
+  persistentVolumeClaim:
+    claimName: {{ $root.Values.model.existingClaim | quote }}
+    readOnly: true
+  {{- else }}
   hostPath:
     path: {{ $root.Values.model.localPath }}
     type: {{ $root.Values.model.hostPathType }}
+  {{- end }}
 {{- end }}
 {{- if $cacheEnabled }}
 - name: host-cache

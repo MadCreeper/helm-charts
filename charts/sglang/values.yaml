@@ -427,6 +427,10 @@ model:
   name: "facebook/opt-125m"
   # Where the models are cached on the host node
   localPath: "/mnt/disk0/models/facebook/opt-125m"
+  # A pre-existing weights claim in this namespace replaces the node path.
+  # Only this subdirectory is mounted. Both engine and model-check are read-only.
+  existingClaim: ""
+  subPath: ""
   # Where localPath is mounted inside the container. Feeds both the volumeMount
   # and --model-path, so the two cannot drift apart.
   mountPath: "/models"

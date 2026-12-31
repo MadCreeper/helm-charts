@@ -362,6 +362,8 @@
       "additionalProperties": false,
       "properties": {
         "name": { "type": "string", "minLength": 1 },
+        "existingClaim": { "type": "string", "maxLength": 253 },
+        "subPath": { "type": "string" },
         "localPath": {
           "description": "Empty means no model volume at all (no hostPath, no mount), which needs commandOverride -- vLLM has no --model then.",
           "type": "string"

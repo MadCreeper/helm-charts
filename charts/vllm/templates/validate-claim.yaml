@@ -1,0 +1,8 @@
+{{- if and .Values.model.existingClaim .Values.pd.enabled }}
+{{- fail "model.existingClaim is not supported for PD releases" }}
+{{- end }}
+{{- with .Values.model.subPath }}
+{{- if or (not $.Values.model.existingClaim) (hasPrefix "/" .) (has ".." (splitList "/" .)) (has "." (splitList "/" .)) (has "" (splitList "/" .)) }}
+{{- fail "model.subPath requires model.existingClaim and a relative directory without empty, . or .. components" }}
+{{- end }}
+{{- end }}

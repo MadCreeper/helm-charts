@@ -479,6 +479,10 @@ model:
   # all -- no hostPath, no mount -- which only makes sense under commandOverride
   # below, since vLLM cannot start without --model.
   localPath: "/mnt/disk0/models/facebook/opt-125m"
+  # A pre-existing weights claim in this namespace replaces the node path.
+  # Only this subdirectory is mounted. Both engine and model-check are read-only.
+  existingClaim: ""
+  subPath: ""
   # Where localPath is mounted inside the container. Feeds both the volumeMount
   # and --model, so the two cannot drift apart.
   mountPath: "/models"
